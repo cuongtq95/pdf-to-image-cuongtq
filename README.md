@@ -1,9 +1,9 @@
 # Pdf To Image CuongTQ
 
-Công cụ gọn nhẹ thêm mục **Xuất PDF ra ảnh** (kèm logo mini từng kiểu file) vào menu chuột phải của tệp `.pdf` trên Windows. Cài đặt vào `HKEY_CURRENT_USER` nên không cần quyền Administrator.
+Công cụ gọn nhẹ thêm mục **Xuất PDF ra ảnh** vào menu chuột phải của tệp `.pdf` trên Windows. Cài đặt vào `HKEY_CURRENT_USER` nên không cần quyền Administrator.
 
 ## Cài đặt nhanh (khuyên dùng)
-1. Tải về duy nhất tệp `Pdf To Image CuongTQ.bat` (~83 KB).
+1. Tải về tệp `Pdf To Image CuongTQ.bat` (~83 KB) tại mục **[Releases](https://github.com/cuongtq95/pdf-to-image-cuongtq/releases/latest)**.
 2. Nhấn đúp chuột để mở menu:
    - `[1]` Cài đặt / Cập nhật menu chuột phải (mặc định khi nhấn Enter).
    - `[2]` Gỡ bỏ menu chuột phải.
