@@ -1,0 +1,23 @@
+name: Project checks
+on:
+  push:
+    branches: [main, ci/project-checks]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pymupdf
+      - run: python test_pdf_to_img.py
+      - run: python build_single_installer.py
