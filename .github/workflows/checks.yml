@@ -1,7 +1,8 @@
 name: Project checks
 on:
   push:
-    branches: [main, ci/project-checks]
+    branches: [main, ci/project-checks, maintenance/verified-updates]
+    tags: ['v*.*.*']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -21,3 +22,41 @@ jobs:
       - run: python -m pip install pymupdf
       - run: python test_pdf_to_img.py
       - run: python build_single_installer.py
+      - name: Verify Windows shell menu and converters
+        run: python test_explorer_menu.py
+      - name: Package and verify ZIP
+        shell: pwsh
+        run: |
+          $inputs = @('Pdf To Image CuongTQ.bat', 'README.md')
+          foreach ($item in $inputs) {
+            if (!(Test-Path -LiteralPath $item)) { throw "Missing $item" }
+          }
+          Compress-Archive -LiteralPath $inputs -DestinationPath pdf-to-image-cuongtq.zip
+          python -m zipfile -t pdf-to-image-cuongtq.zip
+          (Get-FileHash pdf-to-image-cuongtq.zip).Hash.ToLower() + '  pdf-to-image-cuongtq.zip' | Set-Content -Encoding ascii pdf-to-image-cuongtq.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pdf-to-image-cuongtq
+          path: |
+            pdf-to-image-cuongtq.zip
+            pdf-to-image-cuongtq.sha256
+          retention-days: 7
+          if-no-files-found: error
+  release:
+    needs: check
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pdf-to-image-cuongtq
+      - name: Publish versioned package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          sha256sum -c pdf-to-image-cuongtq.sha256
+          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes pdf-to-image-cuongtq.zip pdf-to-image-cuongtq.sha256
