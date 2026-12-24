@@ -7,12 +7,15 @@ import sys
 from pathlib import Path
 
 
-def show_message(title: str, text: str, flags: int = 0x40) -> int:
-    """Hiển thị hộp thoại thông báo gốc của Windows (không cần Tkinter)."""
+def show_message(title: str, text: str, flags: int = 0x40, timeout_ms: int = 0) -> int:
+    """Hiển thị hộp thoại thông báo gốc của Windows (hỗ trợ tự đóng sau timeout_ms)."""
     if sys.platform != "win32":
         print(f"[{title}] {text}")
         return 0
-    return int(ctypes.windll.user32.MessageBoxW(0, text, title, flags))
+    user32 = ctypes.windll.user32
+    if timeout_ms > 0 and hasattr(user32, "MessageBoxTimeoutW"):
+        return int(user32.MessageBoxTimeoutW(0, text, title, flags, 0, timeout_ms))
+    return int(user32.MessageBoxW(0, text, title, flags))
 
 
 def export_pdf(
@@ -124,14 +127,14 @@ def main(argv: list[str] | None = None) -> int:
         mb_yesno = 0x04
         mb_icon_info = 0x40
         id_yes = 6
+        where = f'thư mục "{out_dir.name}"' if args.mode == "folder" else "tại đây"
         msg = (
-            f"Đã xuất {len(files)} trang ({args.fmt.upper()}, {args.dpi} DPI).\n\n"
-            f"Thư mục lưu:\n{out_dir}\n\n"
-            "Mở thư mục chứa ảnh ngay?"
+            f"Đã xuất {len(files)} trang ({args.fmt.upper()}, {args.dpi} DPI) → {where}.\n"
+            "Mở thư mục? (tự tắt sau 5s)"
         )
-        if show_message("Xuất PDF ra ảnh — Hoàn tất", msg, flags=mb_yesno | mb_icon_info) == id_yes:
-            if sys.platform == "win32":
-                os.startfile(str(out_dir))
+        res = show_message("Xuất PDF ra ảnh", msg, flags=mb_yesno | mb_icon_info, timeout_ms=5000)
+        if res == id_yes and sys.platform == "win32":
+            os.startfile(str(out_dir))
     return 0
 
 
